@@ -60,6 +60,13 @@ class Baza:
                 rows = self._c.execute("SELECT * FROM yozuv ORDER BY id").fetchall()
         return [dict(r) for r in rows]
 
+    def birinchi_takror(self, stir: str, id: int | None) -> int | None:
+        """Ro'yxatda shu STIR bilan undan oldin qo'shilgan (va o'chirilmagan) yozuv id si."""
+        with self._lock:
+            r = self._c.execute("SELECT id FROM yozuv WHERE stir=? AND id < ? AND holat != 'xato' ORDER BY id LIMIT 1",
+                                (stir, id if id is not None else 1 << 62)).fetchone()
+        return r[0] if r else None
+
     def topshirilgan_stir(self, stir: str, bundan_tashqari: int | None = None) -> bool:
         with self._lock:
             r = self._c.execute(
@@ -79,6 +86,8 @@ def tekshir(yozuv: dict, baza: Baza) -> list[str]:
         x.append("STIR 9 ta raqam bo'lishi kerak")
     elif baza.topshirilgan_stir(g("stir"), yozuv.get("id")):
         x.append("Bu STIR avval topshirilgan")
+    elif (t := baza.birinchi_takror(g("stir"), yozuv.get("id"))) is not None:
+        x.append(f"STIR ro'yxatda takrorlangan (#{t})")
     if not g("nomi"):
         x.append("Tashkilot nomi kiritilmagan")
     if not g("tuman_kod"):

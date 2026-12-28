@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<form method="post" class="karta tor">
+  <h2>Kirish</h2>
+  <p class="muted">Kobo formasidagi login va parolingiz. Parol faqat dastur ochiq turganda xotirada turadi.</p>
+  {% if xato %}<p class="xato">{{ xato }}</p>{% endif %}
+  <label>Login <input name="login" autofocus required></label>
+  <label>Parol <input name="parol" type="password" required></label>
+  <button class="asosiy-tugma">Kirish</button>
+</form>
+{% endblock %}

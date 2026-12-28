@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block menu %}<nav><a href="/">Asosiy</a> <a href="/chiqish">Chiqish</a></nav>{% endblock %}
+{% block body %}
+<form method="post" class="karta tor">
+  <h2>Sozlamalar</h2>
+  {% if xato %}<p class="xato">{{ xato }}</p>{% endif %}
+  <label>Tumaningiz
+    <select name="tuman_kod" required>
+      <option value="">— tanlang —</option>
+      {% for t in tumanlar %}<option value="{{ t.kod }}" {% if t.kod == s.tuman_kod %}selected{% endif %}>{{ t.nom }}</option>{% endfor %}
+    </select>
+  </label>
+  <p class="muted">Formadagi 5.1 GPS uchun koordinata (buyruqda ko'rsatilgani).</p>
+  <label>Kenglik (lat) <input name="lat" value="{{ s.lat if s.lat is not none else '' }}" placeholder="37.244323" required></label>
+  <label>Uzunlik (lon) <input name="lon" value="{{ s.lon if s.lon is not none else '' }}" placeholder="67.316799" required></label>
+  <button class="asosiy-tugma">Saqlash</button>
+</form>
+{% endblock %}

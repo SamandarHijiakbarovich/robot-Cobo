@@ -3,7 +3,7 @@ import re
 import shutil
 from pathlib import Path
 
-import fitz
+import pymupdf as fitz
 import pytesseract
 from PIL import Image, ImageOps
 
@@ -84,6 +84,10 @@ def _sabab(t: str) -> str:
 def maydonlar(matn: str) -> dict:
     flat = re.sub(r"\s+", " ", matn)
     stir = re.search(r"(?<!\d)(\d{9})(?!\d)", flat)
+    if not stir:  # OCR raqam orasiga bo'sh joy qo'ygan bo'lsa: "(СТИР 31 1450566)"
+        m = re.search(r"\(\s*[A-ZА-Я]{2,5}\s*([\d ]{9,13})\)", flat)
+        if m and len(m.group(1).replace(" ", "")) == 9:
+            stir = re.match(r"(.*)", m.group(1).replace(" ", ""))
     nom = re.search(r'ётган\s*["“”]([^"“”]{2,60})["“”]', flat) \
         or re.search(r'["“”]([A-Z0-9][A-Z0-9\'`‘ .&\-]{1,60})["“”]', flat)
     rais = re.search(r"раиси\W{0,5}(?:\S{0,6}\s)?([А-ЯЁЎҚҒҲ]\.\s?[А-ЯЁЎҚҒҲ][а-яёўқғҳ]+)", flat) \

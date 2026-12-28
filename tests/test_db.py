@@ -59,3 +59,10 @@ def test_qosh_ol_yangila(b):
     assert b.ol(i)["holat"] == "yangi" and b.ol(i)["hujjat_turi"] == "Ma'lumotnoma"
     b.yangila(i, holat="navbatda")
     assert [y["id"] for y in b.royxat("navbatda")] == [i]
+
+
+def test_royxatda_takror(b):
+    a = b.qosh(toliq())
+    c = b.qosh(toliq())
+    assert f"STIR ro'yxatda takrorlangan (#{a})" in tekshir(b.ol(c), b)
+    assert tekshir(b.ol(a), b) == []

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import fitz
+import pymupdf as fitz
 import pillow_heif
 from PIL import Image
 
@@ -86,3 +86,7 @@ def test_matn_ol_raqam(tmp_path):
     f = tmp_path / "t.png"
     im.save(f)
     assert "300623079" in matn_ol(f)
+
+
+def test_stir_bosh_joy_bilan():
+    assert maydonlar('"ADIZ SAMIR" oilaviy korxonasi (CTMP 31 1450566) Termiz sh.')["stir"] == "311450566"
