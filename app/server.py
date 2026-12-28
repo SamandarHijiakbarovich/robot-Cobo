@@ -1,11 +1,12 @@
 """Lokal veb-ilova: yuklash, tekshirish jadvali, topshirish."""
 import io
+import secrets
 import threading
 import uuid
 from functools import wraps
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, url_for
+from flask import Flask, abort, jsonify, make_response, redirect, render_template, request, send_file, url_for
 from openpyxl import Workbook
 
 from app import hudud, ocr, sozlama
@@ -15,7 +16,9 @@ RUXSAT_KENGAYTMA = {".pdf", ".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", 
 TAHRIRLANADI = {"stir", "nomi", "tuman_kod", "mahalla_kod", "sabab", "q31", "faol_toxtagan", "hujjat_turi",
                 "hujjat_raqam", "hujjat_sana", "manba", "manba_fio", "manba_tel"}
 HAMMASIGA = {"hujjat_sana", "faol_toxtagan", "manba_tel", "q31", "sabab", "hujjat_turi", "manba"}
-QULFLANGAN = {"navbatda", "ishlanmoqda", "topshirildi"}
+QULFLANGAN = {"navbatda", "ishlanmoqda", "topshirildi", "nomalum", "ocr"}
+RUXSAT_HOST = {"127.0.0.1", "localhost"}
+COOKIE = "kobo_robot"
 EKSPORT = ["id", "stir", "nomi", "tuman", "mahalla", "sabab", "hujjat_raqam", "hujjat_sana", "manba_fio",
            "manba_tel", "holat", "natija", "topshirilgan"]
 
@@ -37,12 +40,25 @@ def create_app(papka: Path | None = None, navbat=None, ocr_fn=_ocr_standart, fon
             return (s["lat"], s["lon"])
         navbat = Navbat(baza, gps_fn=gps, papka=papka)
         navbat.ishga_tushir()
-    app.config.update(BAZA=baza, NAVBAT=navbat, PAPKA=papka, MAX_CONTENT_LENGTH=300 * 1024 * 1024)
+    app.config.update(BAZA=baza, NAVBAT=navbat, PAPKA=papka, MAX_CONTENT_LENGTH=300 * 1024 * 1024, TOKEN=None)
+    # Oldingi safar OCR o'rtasida yopilgan bo'lsa: qo'lda to'ldirish uchun ochib qo'yamiz
+    for y in baza.royxat("ocr"):
+        baza.yangila(y["id"], holat="yangi", natija="OCR tugamagan — maydonlarni rasmdan to'ldiring")
+
+    @app.before_request
+    def faqat_shu_kompyuter():
+        # DNS rebinding'dan himoya: faqat 127.0.0.1 / localhost nomi bilan kelgan so'rovlar
+        if request.host.split(":")[0] not in RUXSAT_HOST:
+            abort(403)
+
+    def token_togri() -> bool:
+        t = app.config["TOKEN"]
+        return bool(t) and secrets.compare_digest(request.cookies.get(COOKIE, ""), t)
 
     def kirish_kerak(f):
         @wraps(f)
         def w(*a, **k):
-            if not navbat.kirgan:
+            if not (navbat.kirgan and token_togri()):
                 if request.path.startswith("/api/"):
                     return jsonify(xato="Kirish kerak"), 401
                 return redirect(url_for("kirish"))
@@ -69,14 +85,20 @@ def create_app(papka: Path | None = None, navbat=None, ocr_fn=_ocr_standart, fon
             login, parol = request.form.get("login", "").strip(), request.form.get("parol", "")
             if login and parol:
                 navbat.kirish(login, parol)
+                app.config["TOKEN"] = secrets.token_urlsafe(24)
                 s = sozlama.oqish(papka)
-                return redirect(url_for("asosiy" if s["lat"] is not None and s["tuman_kod"] else "sozlamalar"))
+                r = make_response(redirect(url_for("asosiy" if s["lat"] is not None and s["tuman_kod"] else "sozlamalar")))
+                r.set_cookie(COOKIE, app.config["TOKEN"], httponly=True, samesite="Strict")
+                return r
             xato = "Login va parolni kiriting"
         return render_template("kirish.html", xato=xato)
 
     @app.route("/chiqish")
     def chiqish():
+        if not token_togri():
+            return redirect(url_for("kirish"))
         navbat.chiqish()
+        app.config["TOKEN"] = None
         return redirect(url_for("kirish"))
 
     @app.route("/")
@@ -159,6 +181,16 @@ def create_app(papka: Path | None = None, navbat=None, ocr_fn=_ocr_standart, fon
         if "tuman_kod" in d and d["tuman_kod"] != y["tuman_kod"]:
             d.setdefault("mahalla_kod", "")
         baza.yangila(i, **d)
+        return jsonify(ok=True)
+
+    @app.post("/api/yozuv/<int:i>/qayta")
+    @kirish_kerak
+    def api_qayta(i):
+        """Xodim Kobo'da yozuv yo'qligini tekshirgach, 'noma'lum'ni qayta topshirishga ochadi."""
+        y = baza.ol(i) or abort(404)
+        if y["holat"] != "nomalum":
+            return jsonify(xato="Faqat 'noma'lum' yozuv uchun"), 409
+        baza.yangila(i, holat="yangi", natija="Xodim: Kobo'da topilmadi, qayta topshirishga ochildi")
         return jsonify(ok=True)
 
     @app.delete("/api/yozuv/<int:i>")

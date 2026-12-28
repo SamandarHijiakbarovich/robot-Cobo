@@ -58,12 +58,14 @@ class Navbat:
             if not y:
                 continue
             xato = tekshir(y, self.baza) if live else [x for x in tekshir(y, self.baza) if "avval topshirilgan" not in x]
-            if y["holat"] in ("navbatda", "ishlanmoqda", "topshirildi"):
+            if y["holat"] in ("navbatda", "ishlanmoqda", "topshirildi", "nomalum", "ocr"):
                 xato = [f"Holati: {y['holat']}"]
             if xato:
                 rad.append({"id": i, "xatolar": xato})
                 continue
             if live:
+                if i in self._sinov:
+                    self._sinov.remove(i)
                 self.baza.yangila(i, holat="navbatda", natija="")
             elif i not in self._sinov:
                 self._sinov.append(i)
@@ -84,6 +86,11 @@ class Navbat:
         if i is None:
             return False
         y = self.baza.ol(i)
+        if y is None:
+            return True
+        if live and (xato := tekshir(y, self.baza)):   # navbatga qo'yilgandan keyin o'zgargan bo'lishi mumkin
+            self.baza.yangila(i, holat="xato", natija="; ".join(xato))
+            return True
         self._joriy = i
         if live:
             self.baza.yangila(i, holat="ishlanmoqda")
@@ -96,6 +103,8 @@ class Navbat:
             holat, natija = ("nomalum" if live else "yangi"), f"Brauzer xatosi: {str(e)[:200]}"
             self._yop_sessiya()
         upd = {"holat": holat, "natija": natija}
+        if not live and self.baza.ol(i)["holat"] not in ("yangi", "xato"):
+            upd = {"natija": natija}          # sinov natijasi haqiqiy holatni buzmasin
         if holat == "topshirildi":
             upd["topshirilgan"] = datetime.now().isoformat(timespec="seconds")
         self.baza.yangila(i, **upd)

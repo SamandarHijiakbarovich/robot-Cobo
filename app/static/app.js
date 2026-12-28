@@ -17,7 +17,7 @@ const HOLAT = {
   ocr: "O'qilmoqda…", yangi: "Tekshiring", navbatda: "Navbatda", ishlanmoqda: "Topshirilmoqda…",
   topshirildi: "Topshirildi", xato: "Xato", nomalum: "Noma'lum — Kobo'da tekshiring",
 };
-const QULF = new Set(["navbatda", "ishlanmoqda", "topshirildi", "ocr"]);
+const QULF = new Set(["navbatda", "ishlanmoqda", "topshirildi", "ocr", "nomalum"]);
 
 let hudud = { tumanlar: [], mahallalar: {} };
 const oxirgi = new Map();          // id -> JSON (o'zgarmagan qatorni qayta chizmaslik uchun)
@@ -66,7 +66,8 @@ function qator(y) {
     <td><span class="holat-${y.holat}">${HOLAT[y.holat] || y.holat}</span>
         ${y.natija ? `<div class="kichik">${esc(y.natija)}</div>` : ""}
         ${y.xatolar.length ? `<ul class="xatolar">${y.xatolar.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</td>
-    <td>${qulf ? "" : `<button class="ochir" title="O'chirish">✕</button>`}</td>`;
+    <td>${y.holat === "nomalum" ? `<button class="qayta" title="Kobo'da bu yozuv yo'qligini tekshirdim">Kobo'da yo'q — qayta ochish</button>`
+          : qulf ? "" : `<button class="ochir" title="O'chirish">✕</button>`}</td>`;
   return tr;
 }
 
@@ -108,6 +109,12 @@ tbody.addEventListener("click", async (e) => {
   if (e.target.tagName === "IMG") {
     $("#katta img").src = e.target.src;
     $("#katta").showModal();
+  } else if (e.target.classList.contains("qayta")) {
+    const id = e.target.closest("tr").dataset.id;
+    if (!confirm("Kobo'da bu STIR bo'yicha yozuv YO'QLIGINI tekshirdingizmi? Aks holda ikki marta topshiriladi.")) return;
+    await api(`/api/yozuv/${id}/qayta`, { method: "POST" });
+    oxirgi.delete(Number(id));
+    yangila();
   } else if (e.target.classList.contains("ochir")) {
     const id = e.target.closest("tr").dataset.id;
     if (!confirm("Bu ma'lumotnoma ro'yxatdan o'chirilsinmi?")) return;

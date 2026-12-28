@@ -136,3 +136,35 @@ def test_sozlamalar(kirgan, app):
 def test_hududlar(kirgan):
     h = kirgan.get("/api/hududlar").json
     assert len(h["tumanlar"]) == 15 and len(h["mahallalar"]["1722401"]) == 37
+
+
+def test_nomalum_qulflangan(kirgan, app):
+    b = app.config["BAZA"]
+    i = b.qosh(toliq())
+    b.yangila(i, holat="nomalum")
+    assert kirgan.patch(f"/api/yozuv/{i}", json={"manba_tel": "901234567"}).status_code == 409
+    assert kirgan.delete(f"/api/yozuv/{i}").status_code == 409
+
+
+def test_nomalum_qayta_ruxsat(kirgan, app):
+    b = app.config["BAZA"]
+    i = b.qosh(toliq())
+    b.yangila(i, holat="nomalum")
+    assert kirgan.post(f"/api/yozuv/{i}/qayta").status_code == 200 and b.ol(i)["holat"] == "yangi"
+
+
+def test_ocr_qotib_qolgan_tiklanadi(tmp_path):
+    from app.db import Baza
+    i = Baza(tmp_path / "robot.db").qosh({"holat": "ocr", "rasm": "x"})
+    a = create_app(papka=tmp_path, navbat=SoxtaNavbat(), ocr_fn=lambda r: {}, fon_ocr=False)
+    assert a.config["BAZA"].ol(i)["holat"] == "yangi"
+
+
+def test_begona_host_rad(kirgan):
+    assert kirgan.get("/api/yozuvlar", headers={"Host": "evil.example:8765"}).status_code == 403
+
+
+def test_boshqa_brauzer_cookiesiz_kira_olmaydi(kirgan, app):
+    begona = app.test_client()
+    assert begona.get("/api/yozuvlar").status_code == 401
+    assert begona.post("/api/topshir", json={"ids": [1]}).status_code == 401

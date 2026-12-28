@@ -26,3 +26,16 @@ def test_nom_qoshtirnoqda():
 
 def test_parol_jsonda_yoq():
     assert "p4r0l" not in json.dumps(skrin_qiymatlari_redakt({"login_page/password": "p4r0l", "x": "1"}))
+
+
+def test_javob_holati():
+    from app.forma import javob_holati
+    assert javob_holati("HEAD", "https://x/submission", 204) is None
+    assert javob_holati("POST", "https://x/submission/max-size", 200) is None
+    assert javob_holati("POST", "https://x/submission", 201) == "topshirildi"
+    assert javob_holati("POST", "https://ee4.stat.uz/x/submission/fdXtoGwp", 201) == "topshirildi"
+    assert javob_holati("GET", "https://ee4.stat.uz/x/submission/max-size/fdXtoGwp", 200) is None
+    assert javob_holati("POST", "https://ee4.stat.uz/x/submission/max-size/fdXtoGwp", 200) is None
+    assert javob_holati("POST", "https://x/submission", 400) == "xato"
+    assert javob_holati("POST", "https://x/submission", 502) == "nomalum"
+    assert javob_holati("POST", "https://x/submission", 408) == "nomalum"

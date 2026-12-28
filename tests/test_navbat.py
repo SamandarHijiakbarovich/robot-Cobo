@@ -125,3 +125,34 @@ def test_chiqish_parolni_unutadi(b, tmp_path):
     n.kirish("172", "sir")
     n.chiqish()
     assert not n.kirgan and n.holat()["login"] == ""
+
+
+def test_nomalum_qayta_navbatga_qoyilmaydi(b, tmp_path):
+    n = nav(b, tmp_path, Soxta())
+    i = b.qosh(toliq())
+    b.yangila(i, holat="nomalum")
+    assert n.qosh([i])["qabul"] == [] and n.qosh([i], live=False)["qabul"] == []
+    assert b.ol(i)["holat"] == "nomalum"
+
+
+def test_sinov_keyin_live_yoqolmaydi(b, tmp_path):
+    fn = Soxta()
+    n = nav(b, tmp_path, fn)
+    n.kirish("172", "sir")
+    i = b.qosh(toliq())
+    n.qosh([i], live=False)
+    n.qosh([i], live=True)
+    while n.bir_sikl():
+        pass
+    assert b.ol(i)["holat"] == "topshirildi" and [c[2] for c in fn.chaqiruvlar] == [True]
+
+
+def test_live_oldidan_qayta_tekshiradi(b, tmp_path):
+    fn = Soxta()
+    n = nav(b, tmp_path, fn)
+    n.kirish("172", "sir")
+    i = b.qosh(toliq())
+    n.qosh([i])
+    b.yangila(i, manba_tel="")        # navbatga qo'yilgandan keyin buzilgan
+    n.bir_sikl()
+    assert fn.chaqiruvlar == [] and b.ol(i)["holat"] == "xato"

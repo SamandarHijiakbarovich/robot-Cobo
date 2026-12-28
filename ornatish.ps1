@@ -1,5 +1,8 @@
 # Kobo Robot o'rnatish skripti (Ornatish.bat chaqiradi)
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"   # aks holda yuklab olish juda sekin
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+function Tekshir($nima) { if ($LASTEXITCODE -ne 0) { throw "$nima bajarilmadi (kod $LASTEXITCODE). Internetni tekshirib, qayta urinib ko'ring." } }
 $Dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Dir
 function Qadam($m) { Write-Host "`n==> $m" -ForegroundColor Cyan }
@@ -12,7 +15,7 @@ foreach ($c in @("py -3", "python")) {
 }
 if (-not $py) {
   Qadam "Python 3.12 o'rnatilmoqda (winget)"
-  winget install -e --id Python.Python.3.12 --scope machine --accept-package-agreements --accept-source-agreements
+  winget install -e --id Python.Python.3.12 --scope machine --accept-package-agreements --accept-source-agreements; Tekshir "Python o'rnatish"
   YangilaPath
   $py = "py -3"
 }
@@ -33,9 +36,9 @@ foreach ($t in @("uzb_cyrl", "rus", "eng")) {
 }
 
 Qadam "Python muhiti va kutubxonalar"
-if (-not (Test-Path ".venv\Scripts\python.exe")) { & cmd /c "$py -m venv .venv" }
-& ".venv\Scripts\python.exe" -m pip install --upgrade pip --quiet
-& ".venv\Scripts\python.exe" -m pip install -r requirements.txt --quiet
+if (-not (Test-Path ".venv\Scripts\python.exe")) { & cmd /c "$py -m venv .venv"; Tekshir "Python muhitini yaratish" }
+& ".venv\Scripts\python.exe" -m pip install --upgrade pip --quiet; Tekshir "pip yangilash"
+& ".venv\Scripts\python.exe" -m pip install -r requirements.txt --quiet; Tekshir "Kutubxonalarni o'rnatish"
 
 Qadam "Ish stolida yorliq"
 $desk = [Environment]::GetFolderPath("CommonDesktopDirectory")

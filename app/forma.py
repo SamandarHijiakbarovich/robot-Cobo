@@ -44,6 +44,15 @@ def qiymatlar(yozuv: dict, login: str, parol: str, gps: tuple[float, float]) -> 
     }
 
 
+def javob_holati(method: str, url: str, status: int) -> str | None:
+    """Faqat yozuvni yuboruvchi POST /submission javobi hisobga olinadi."""
+    if method != "POST" or "max-size" in url or not re.search(r"/submission(/[^/?]+)?/?(\?|$)", url):
+        return None
+    if status in (408, 429) or status >= 500:
+        return "nomalum"   # proksi xatosi: server yozuvni saqlagan bo'lishi mumkin
+    return "xato" if status >= 400 else "topshirildi"
+
+
 def skrin_qiymatlari_redakt(d: dict) -> dict:
     return {k: ("***" if "password" in k and v else v) for k, v in d.items()}
 
@@ -165,7 +174,9 @@ def topshir(page, yozuv: dict, login: str, parol: str, gps, live: bool, skrin_pa
     javob = {}
 
     def eshit(r):
-        if "submission" in r.url:
+        h = javob_holati(r.request.method, r.url, r.status)
+        if h:
+            javob.setdefault("holat", h)
             javob.setdefault("status", r.status)
     page.on("response", eshit)
     try:
@@ -185,7 +196,10 @@ def topshir(page, yozuv: dict, login: str, parol: str, gps, live: bool, skrin_pa
         page.remove_listener("response", eshit)
     st = javob.get("status")
     if st is None:
-        return "nomalum", f"Server javobi kelmadi ({JAVOB_KUTISH_S} s). Kobo'da tekshiring. {matn}".strip()
-    if st >= 400:
+        return "nomalum", (f"Server javobi kelmadi ({JAVOB_KUTISH_S} s). Forma yozuvni keyinroq o'zi yuborishi "
+                           f"mumkin — Kobo'da tekshiring, qayta topshirmang. {matn}").strip()
+    if javob["holat"] == "nomalum":
+        return "nomalum", f"Server xatosi HTTP {st}: yozuv saqlangan bo'lishi mumkin, Kobo'da tekshiring. {matn}".strip()
+    if javob["holat"] == "xato":
         return "xato", f"Server rad etdi: HTTP {st} {matn}".strip()
     return "topshirildi", f"HTTP {st}"
