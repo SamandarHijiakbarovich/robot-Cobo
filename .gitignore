@@ -1,0 +1,5 @@
+.env
+.venv/
+data/
+royxat*.xlsx
+__pycache__/
