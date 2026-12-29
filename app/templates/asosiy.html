@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block menu %}<nav><span class="muted">Login: {{ login }}</span> <a href="/sozlamalar">Sozlamalar</a> <a href="/eksport.xlsx">Excel</a> <a href="/chiqish">Chiqish</a></nav>{% endblock %}
+{% block body %}
+<section id="tashlash" class="tashlash">
+  <p><strong>Ma'lumotnomalarni shu yerga tashlang</strong> yoki <label class="havola">tanlang<input type="file" id="fayl" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp,.bmp,.tif,.tiff" hidden></label></p>
+  <p class="muted">PDF, JPG, PNG, telefon surati (HEIC). Ko'p sahifali PDF'ning har sahifasi alohida ma'lumotnoma.</p>
+  <p id="yuklash-holat" class="muted"></p>
+</section>
+
+<section class="asboblar">
+  <span id="holat" class="muted"></span>
+  <span class="bosh-joy"></span>
+  <select id="h-maydon">
+    <option value="hujjat_sana">Hujjat sanasi</option>
+    <option value="faol_toxtagan">Faoliyat to'xtagan sana</option>
+    <option value="manba_tel">Telefon</option>
+    <option value="q31">3.1 holat</option>
+    <option value="sabab">Sabab</option>
+  </select>
+  <span id="h-qiymat-joy"></span>
+  <button id="h-qolla">Belgilanganlarga qo'llash</button>
+  <button id="sinov">Sinab ko'rish (topshirmaydi)</button>
+  <button id="topshir" class="asosiy-tugma">Belgilanganlarni topshirish</button>
+</section>
+
+<table id="jadval">
+  <thead><tr>
+    <th><input type="checkbox" id="hammasi"></th><th>Rasm</th><th>STIR / nom</th><th>Tuman / mahalla</th>
+    <th>Sabab / 3.1</th><th>Hujjat</th><th>Faoliyat to'xtagan</th><th>Ma'lumot bergan</th><th>Holat</th><th></th>
+  </tr></thead>
+  <tbody></tbody>
+</table>
+<p id="bosh" class="muted">Hali ma'lumotnoma yuklanmagan.</p>
+
+<dialog id="katta"><img alt=""><form method="dialog"><button>Yopish</button></form></dialog>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,35 @@
+:root { --chiziq: #d9dee5; --asosiy: #1f5fa8; --xato: #b42318; --ok: #157f3b; --sariq: #fff7e0; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: #1c2430; background: #f5f7fa; }
+header { display: flex; gap: 12px; align-items: center; padding: 10px 20px; background: #fff; border-bottom: 1px solid var(--chiziq); }
+header nav { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+a { color: var(--asosiy); }
+main { padding: 16px 20px; }
+.muted { color: #667085; }
+.xato { color: var(--xato); }
+.karta { background: #fff; border: 1px solid var(--chiziq); border-radius: 8px; padding: 20px; }
+.tor { max-width: 420px; margin: 40px auto; display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; }
+input, select { font: inherit; padding: 5px 7px; border: 1px solid #b8c0cc; border-radius: 5px; background: #fff; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #b8c0cc; border-radius: 5px; background: #fff; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.asosiy-tugma { background: var(--asosiy); color: #fff; border-color: var(--asosiy); }
+.havola { display: inline; color: var(--asosiy); text-decoration: underline; cursor: pointer; }
+.tashlash { border: 2px dashed #9aa6b5; border-radius: 8px; padding: 16px; text-align: center; background: #fff; }
+.tashlash.ustida { border-color: var(--asosiy); background: #eef4fb; }
+.asboblar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 14px 0 8px; }
+.bosh-joy { flex: 1; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--chiziq); }
+th, td { border-bottom: 1px solid var(--chiziq); padding: 6px; vertical-align: top; text-align: left; }
+th { background: #eef1f5; font-weight: 600; position: sticky; top: 0; }
+td input, td select { width: 100%; margin-bottom: 4px; }
+td img { width: 70px; cursor: zoom-in; border: 1px solid var(--chiziq); }
+tr.qizil td { background: #fdf1f0; }
+tr.qulf td { background: #f3f8f4; }
+tr.qulf input, tr.qulf select { background: transparent; border-color: transparent; }
+.holat-topshirildi { color: var(--ok); font-weight: 600; }
+.holat-xato, .holat-nomalum { color: var(--xato); font-weight: 600; }
+.xatolar { color: var(--xato); font-size: 12px; margin: 4px 0 0; padding-left: 16px; }
+.kichik { font-size: 12px; }
+dialog { max-width: 90vw; max-height: 92vh; padding: 8px; }
+dialog img { max-width: 86vw; max-height: 82vh; display: block; }
